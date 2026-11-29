@@ -60,7 +60,7 @@ def run_support_crew(run_id: str, question: str) -> dict[str, Any]:
             else:
                 parsed["sources"] = [u for u in map(str, parsed.get("sources") or []) if u in state["portal_pages"]]
             state["search"] = parsed
-            final, by = decide_final(state["assistant"], parsed, s.confidence_threshold)
+            final, by = decide_final(state["assistant"], parsed, s.confidence_threshold, s.should_append_web_context)
             state["final"], state["produced_by"] = final, by
             parsed["used_as_fallback"] = by == "search"
             emit("agent_finished", "search", "Portal check done", {"output": parsed, "preview": _preview(str(parsed.get("answer") or ""))})

@@ -73,6 +73,24 @@ docker compose up -d --build
 - `APP_ENV=production` is set by compose: API docs (`/docs`) are hidden.
 - `CORS_ORIGINS` - the public URL of the site if it is served from another origin than `http://localhost:8080`.
 
+### Going live with HTTPS (checklist)
+
+1. **Server:** any Linux VM with Docker (2 GB RAM or more) and ports 80 and 443 open.
+2. **Domain:** create a DNS `A` record, e.g. `support.yourcompany.com`, pointing to the server's IP.
+3. **Secrets:** on the server, `cp backend/.env.example backend/.env` and set `OPENAI_API_KEY`, `ADMIN_API_KEY`
+   (generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`) and optionally `SERPAPI_API_KEY`.
+   Never put keys in source files or commit `.env`.
+4. **Start with HTTPS:**
+   ```bash
+   DOMAIN=support.yourcompany.com docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+   ```
+   Caddy fetches and renews the certificate automatically (keep the `caddy-data` volume). The plain-HTTP port is not published in this mode.
+5. **Verify:** open `https://support.yourcompany.com`; the status pills at the top should be green; in *Knowledge base* enter the admin key, then upload a file.
+6. **Operate:** `docker compose logs -f backend`, `docker compose ps`; back up the `kb-data` and `support-logs` volumes.
+
+Using a managed platform (Render, Railway, Azure Container Apps, ...) instead? Deploy the `web` and `backend` images, let the platform provide HTTPS, and
+make sure `/api/` is routed to the backend and server-sent events are not buffered.
+
 **Run it behind HTTPS.** Put the `web` container behind a TLS-terminating reverse proxy (Caddy, Traefik, a cloud load balancer) that forwards `X-Forwarded-For` so rate limiting sees real client IPs. Add `Strict-Transport-Security` there.
 
 **Single worker.** The live event stream and the rate limiter are in-process memory, so the backend runs one uvicorn worker. Scale up by making the bus/limiter Redis-backed before adding replicas.

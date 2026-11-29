@@ -1,0 +1,33 @@
+# Adds automatic HTTPS in front of the app.
+#   DOMAIN=support.example.com docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+# Requirements: DOMAIN's DNS A/AAAA record points to this server, and ports 80 and 443 are open.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"      # needed for the certificate challenge and the http -> https redirect
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to your site name, e.g. support.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data           # certificates: keep this volume
+      - caddy-config:/config
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    # Only Caddy talks to nginx now: do not publish the plain-HTTP port.
+    ports: !reset []
+
+  backend:
+    environment:
+      CORS_ORIGINS: https://${DOMAIN}
+
+volumes:
+  caddy-data:
+  caddy-config:

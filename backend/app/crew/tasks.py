@@ -27,7 +27,7 @@ def parse_json(raw: str) -> dict[str, Any]:
         return {}
 
 
-def decide_final(assistant: dict, search: dict, threshold: float) -> tuple[str, str]:
+def decide_final(assistant: dict, search: dict, threshold: float, append_context: bool = True) -> tuple[str, str]:
     """Deterministic merge rule. Returns (final_answer, produced_by)."""
     a_ans = str(assistant.get("answer") or "").strip()
     try:
@@ -37,7 +37,7 @@ def decide_final(assistant: dict, search: dict, threshold: float) -> tuple[str, 
     s_ans = str(search.get("answer") or "").strip()
 
     if a_ans and conf >= threshold:
-        if s_ans:
+        if s_ans and append_context:
             return f"{a_ans}\n\nAdditional context from the live portal: {s_ans}", "assistant"
         return a_ans, "assistant"
     if s_ans:

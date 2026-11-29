@@ -181,3 +181,19 @@ def test_docs_hidden_in_production_flag():
 
     assert Settings(app_env="production").is_production
     assert not Settings(app_env="development").is_production
+
+
+def test_web_context_only_appended_when_allowed(monkeypatch):
+    from app.config import Settings
+
+    good, web = {"answer": "A", "confidence": 0.9}, {"answer": "S"}
+    assert decide_final(good, web, 0.5, append_context=True) == ("A\n\nAdditional context from the live portal: S", "assistant")
+    assert decide_final(good, web, 0.5, append_context=False) == ("A", "assistant")
+    # fallback still works regardless of the setting
+    assert decide_final({"answer": "", "confidence": 0}, web, 0.5, append_context=False) == ("S", "search")
+
+    assert Settings(serpapi_api_key="", append_web_context="auto").should_append_web_context
+    assert not Settings(serpapi_api_key="k", append_web_context="auto").should_append_web_context
+    assert Settings(serpapi_api_key="k", serpapi_site_restrict=True, append_web_context="auto").should_append_web_context
+    assert Settings(serpapi_api_key="k", append_web_context="true").should_append_web_context
+    assert not Settings(serpapi_api_key="", append_web_context="false").should_append_web_context

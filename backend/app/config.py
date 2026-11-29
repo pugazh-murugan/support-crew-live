@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     serpapi_site_restrict: bool = False
     serpapi_num_results: int = 5
 
+    # Append live-search text to a confident knowledge-base answer?  "auto" = only when web search is
+    # limited to the support portal (or the browser-based portal search is used). Unrestricted web results
+    # can describe other companies and contradict the KB, so they are then used only as a fallback.
+    append_web_context: str = "auto"  # auto | true | false
+
     rag_min_score: float = 0.35
     confidence_threshold: float = 0.5
 
@@ -51,6 +56,15 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     max_upload_bytes: int = 10 * 1024 * 1024
+
+    @property
+    def should_append_web_context(self) -> bool:
+        mode = self.append_web_context.strip().lower()
+        if mode in ("true", "1", "yes", "on"):
+            return True
+        if mode in ("false", "0", "no", "off"):
+            return False
+        return (not self.serpapi_api_key) or self.serpapi_site_restrict
 
     @property
     def is_production(self) -> bool:
