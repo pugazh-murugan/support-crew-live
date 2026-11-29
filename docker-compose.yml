@@ -1,0 +1,51 @@
+# Production-style stack:  docker compose up -d --build
+# Open http://localhost:8080  (change with WEB_PORT in the shell or a root .env file)
+#
+# Configuration lives in backend/.env (copy backend/.env.example). In production set at least:
+#   OPENAI_API_KEY, ADMIN_API_KEY  (and optionally SERPAPI_API_KEY, Google Sheets settings)
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      # Mount your Sheets service-account JSON into ./secrets and keep this path.
+      GOOGLE_SERVICE_ACCOUNT_JSON: /run/secrets/service_account.json
+    volumes:
+      - kb-data:/app/data          # LanceDB vectors + uploaded files
+      - support-logs:/app/logs     # support_log.txt
+      - ./secrets:/run/secrets:ro
+    # Not published to the host: only the web container can reach it.
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+
+volumes:
+  kb-data:
+  support-logs:

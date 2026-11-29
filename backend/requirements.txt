@@ -1,0 +1,17 @@
+# Runtime dependencies, pinned to the versions the app was tested with.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.12.5
+pydantic-settings==2.16.3
+python-multipart==0.0.34
+crewai==1.15.45
+openai==2.54.0
+lancedb==0.41.0
+pyarrow==26.0.1
+playwright==1.65.2
+beautifulsoup4==4.15.0
+httpx==0.28.1
+gspread==6.2.1
+google-auth==2.63.1
+pypdf==7.2.0
+python-docx==1.2.0

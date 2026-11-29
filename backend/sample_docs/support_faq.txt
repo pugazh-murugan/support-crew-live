@@ -1,0 +1,27 @@
+Acme Cloud Support - Frequently Asked Questions
+
+Resetting your password
+To reset your password, open the login page and click "Forgot password". Enter the email address
+linked to your account. We send a reset link that is valid for 30 minutes. If the email does not
+arrive within 5 minutes, check your spam folder or request a new link. After 5 failed login
+attempts your account is locked for 15 minutes.
+
+Refund policy
+Annual subscriptions can be refunded in full within 30 days of purchase. Monthly subscriptions can
+be refunded within 7 days of the first charge. Refunds are returned to the original payment method
+and take 5 to 10 business days to appear. To request a refund, email billing@acme.example with your
+invoice number.
+
+Support hours
+Our support team is available Monday to Friday, 9:00 AM to 6:00 PM IST. Priority customers get 24/7
+chat support. The average first response time is under 2 hours for standard plans.
+
+Two-factor authentication
+You can enable two-factor authentication under Settings > Security. We support authenticator apps
+(Google Authenticator, Authy) and SMS codes. Save your 10 backup codes in a safe place; each code
+can be used once if you lose access to your device.
+
+Plan limits
+The Free plan includes 3 projects and 1 GB storage. The Pro plan includes unlimited projects and
+100 GB storage. The Enterprise plan adds single sign-on (SSO), audit logs and a dedicated account
+manager.
